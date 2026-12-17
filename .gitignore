@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+
+# Secrets & real configuration
+config_gpc.json
+config_gpc.bak
+config_gpc.broken.txt
+.env
+*.local
+
+# Model weights (attach to GitHub Releases — see README)
+*.pt
+*.pth
+*.onnx
+*.engine
+
+# Datasets, videos, large outputs
+dataset_site/
+dataset_site.zip
+static_files/
+exports/
+results/**/annotated.mp4
+datasets/
+data/
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.zip
+
+# Node / frontend
+node_modules/
+.expo/
+web-build/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

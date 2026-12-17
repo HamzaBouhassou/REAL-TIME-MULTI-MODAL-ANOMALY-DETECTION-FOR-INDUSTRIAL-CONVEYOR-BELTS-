@@ -1,0 +1,54 @@
+{
+  "video": "..\\static_files\\v4_blocks.mp4",
+  "images": 1675,
+  "fps_video": 25.0,
+  "temps_moyen_ms": {
+    "flow": 26.3,
+    "yolo": 78.9,
+    "vae": 25.8,
+    "total": 78.5
+  },
+  "images_par_seconde_traitees": 12.7,
+  "flux_optique_utilisable": false,
+  "reglages": {
+    "yolo": "models/sd.pt",
+    "imgsz": 480,
+    "yolo_every": 3,
+    "tau": 0.5,
+    "vae_thr": 0.004,
+    "vae_k": 10
+  },
+  "evaluation": {
+    "images_evaluees": "1118-1674",
+    "saines": 342,
+    "anormales": 215,
+    "fausses_alertes_brutes": 0.0,
+    "fausses_alertes_hors_queue": 0.0,
+    "detection_systeme": 0.9348837209302325,
+    "detection_YOLO_seul": 0.8232558139534883,
+    "detection_VAE_seul": 0.8744186046511628,
+    "fausses_alertes_YOLO_hors_queue": 0.0,
+    "fausses_alertes_VAE_hors_queue": 0.0,
+    "periodes": [
+      {
+        "images": "1225-1439",
+        "delai_images": 8,
+        "delai_s": 0.32
+      }
+    ],
+    "par_classe": {
+      "matiere_off": {
+        "images": 129,
+        "vue_par_YOLO": 0.93
+      },
+      "matiere_on": {
+        "images": 133,
+        "vue_par_YOLO": 0.97
+      },
+      "corps_etranger": {
+        "images": 132,
+        "vue_par_YOLO": 0.955
+      }
+    }
+  }
+}

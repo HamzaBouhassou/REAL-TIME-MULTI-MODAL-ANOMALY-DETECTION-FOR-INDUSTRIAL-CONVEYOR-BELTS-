@@ -1,0 +1,18 @@
+# Core runtime
+fastapi
+uvicorn
+pydantic
+python-multipart
+
+# Vision / ML
+torch
+torchvision
+ultralytics
+opencv-python
+numpy
+Pillow
+transformers
+
+# Utilities
+requests
+PyYAML

@@ -1,0 +1,50 @@
+{
+  "video": "..\\static_files\\v5_large.mp4",
+  "images": 1675,
+  "fps_video": 25.0,
+  "temps_moyen_ms": {
+    "flow": 24.3,
+    "yolo": 76.9,
+    "vae": 25.6,
+    "total": 75.6
+  },
+  "images_par_seconde_traitees": 13.2,
+  "flux_optique_utilisable": false,
+  "reglages": {
+    "yolo": "models/sd.pt",
+    "imgsz": 480,
+    "yolo_every": 3,
+    "tau": 0.5,
+    "vae_thr": 0.004,
+    "vae_k": 10
+  },
+  "evaluation": {
+    "images_evaluees": "1118-1674",
+    "saines": 332,
+    "anormales": 225,
+    "fausses_alertes_brutes": 0.009036144578313253,
+    "fausses_alertes_hors_queue": 0.0,
+    "detection_systeme": 0.9777777777777777,
+    "detection_YOLO_seul": 0.9333333333333333,
+    "detection_VAE_seul": 0.8933333333333333,
+    "fausses_alertes_YOLO_hors_queue": 0.0,
+    "fausses_alertes_VAE_hors_queue": 0.0,
+    "periodes": [
+      {
+        "images": "1234-1458",
+        "delai_images": 5,
+        "delai_s": 0.2
+      }
+    ],
+    "par_classe": {
+      "dechirure": {
+        "images": 182,
+        "vue_par_YOLO": 0.923
+      },
+      "matiere_off": {
+        "images": 146,
+        "vue_par_YOLO": 0.925
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "email": {
+    "enabled": false,
+    "smtp_host": "smtp.gmail.com",
+    "smtp_port": 587,
+    "user": "your_address@gmail.com",
+    "password": "YOUR_APP_PASSWORD",
+    "to": "recipient@example.com"
+  },
+  "telegram": {
+    "enabled": false,
+    "bot_token": "YOUR_TELEGRAM_BOT_TOKEN",
+    "chat_ids": "YOUR_CHAT_ID",
+    "api_base": "https://api.telegram.org"
+  },
+  "sms": {
+    "enabled": false,
+    "provider": "clicksend",
+    "username": "YOUR_CLICKSEND_USERNAME",
+    "api_key": "YOUR_CLICKSEND_API_KEY",
+    "to": "+00000000000",
+    "sender": "GPC",
+    "api_url": "https://rest.clicksend.com/v3/sms/send"
+  },
+  "push": {
+    "enabled": false,
+    "expo_tokens": [],
+    "api_url": "https://exp.host/--/api/v2/push/send"
+  },
+  "rules": {
+    "cooldown_s": 60,
+    "push_levels": [
+      "JAM_CRITICAL",
+      "KNOWN_DEFECT",
+      "POTENTIAL_ANOMALY"
+    ],
+    "sms_levels": [
+      "JAM_CRITICAL",
+      "KNOWN_DEFECT"
+    ],
+    "sms_max_per_hour": 6,
+    "email_levels": [
+      "JAM_CRITICAL",
+      "KNOWN_DEFECT",
+      "POTENTIAL_ANOMALY"
+    ],
+    "telegram_levels": [
+      "JAM_CRITICAL",
+      "KNOWN_DEFECT",
+      "POTENTIAL_ANOMALY"
+    ]
+  }
+}

@@ -1,0 +1,2 @@
+P,R,mAP50,mAP50-95,sd,variante,wtconv,AP50_corps_etranger,AP50_dechirure,AP50_matiere_off,AP50_matiere_on,AP50_tapis
+0.9965,0.9996,0.995,0.9706,True,both,True,0.995,0.995,0.995,0.995,0.995

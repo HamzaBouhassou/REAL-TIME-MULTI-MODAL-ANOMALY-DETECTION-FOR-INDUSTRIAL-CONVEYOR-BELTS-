@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>GPC session report</title>
+<style>
+body{margin:0;background:#070d1c;color:#e8edf4;font:15px/1.5 "Segoe UI",system-ui,sans-serif;padding:26px 34px}
+h1{margin:0 0 4px;font-size:24px}h1 span{color:#3fd0c9}.sub{color:#93a4bb;margin-bottom:20px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.lang button{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);color:#e8edf4;border-radius:8px;padding:5px 14px;cursor:pointer;font:inherit}.lang button.on{border-color:#3fd0c9;color:#3fd0c9}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.card,.box{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 16px}
+.card b{display:block;font-size:28px;font-variant-numeric:tabular-nums}.card span{color:#93a4bb;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.box h3{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#93a4bb}
+canvas{width:100%;height:230px;display:block}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.1)}th{color:#93a4bb;font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.wide{grid-column:1/3}.note{color:#93a4bb;font-size:12px;margin-top:14px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.wide{grid-column:1}}
+</style></head><body>
+<div class="top"><div><h1>GPC <span>Smart Detection</span> · <span id="t_title"></span></h1><div class="sub" id="sub"></div></div>
+<div class="lang"><button id="bfr">FR</button> <button id="ben">EN</button></div></div>
+<div class="cards" id="cards"></div>
+<div class="grid">
+ <div class="box wide"><h3 id="h1"></h3><canvas id="c1"></canvas></div>
+ <div class="box"><h3 id="h2"></h3><canvas id="c2"></canvas></div>
+ <div class="box"><h3 id="h3"></h3><canvas id="c3"></canvas></div>
+ <div class="box wide"><h3 id="h4"></h3><table id="ev"></table></div>
+ <div class="box"><h3 id="h5"></h3><table id="nt"></table></div>
+ <div class="box"><h3 id="h6"></h3><canvas id="c4"></canvas></div>
+</div>
+<div class="note" id="note"></div>
+<script>
+const D=__DATA__, S=D.s, $=id=>document.getElementById(id);
+const T={fr:{title:'rapport de session',h1:'Pilier 3 · score VAE lissé (pointillés = seuil) — fond coloré = niveau de la fusion',h2:'Pilier 1 · mouvement de la bande (pixels / image) — un creux = arrêt',
+ h3:'Pilier 2 · détections YOLO par classe',h4:'Alertes de la session',h5:'Envois de notifications',h6:'Temps de calcul moyen par image',
+ dur:'Durée de la vidéo',fr:'Images traitées',al:'Alertes',pct:'Temps en alerte',sp:'Vitesse',lat:'Latence moyenne',time:'Temps',lvl:'Niveau',why:'Causes',len:'Durée',chan:'Canal',st:'Statut',nb:'Nombre',
+ none:'Aucune alerte pendant cette session.',nonot:'Aucun envoi.',nodata:'aucune donnée',flow:'flux optique',tot:'total',part:' (export intermédiaire)',sess:'session',at:' à ',
+ note:"Données : vidéo de démonstration, anomalies simulées, un seul site. « simulé » = canal non configuré, aucun message n'est réellement parti.",
+ stt:{'simulé':'simulé','ignoré':'ignoré','envoyé':'envoyé','échec':'échec'}},
+ en:{title:'session report',h1:'Pillar 3 · smoothed VAE score (dashed = threshold) — coloured background = fusion level',h2:'Pillar 1 · belt motion (pixels / frame) — a dip = belt stop',
+ h3:'Pillar 2 · YOLO detections by class',h4:'Alerts during the session',h5:'Notifications sent',h6:'Average processing time per frame',
+ dur:'Video length',fr:'Frames processed',al:'Alerts',pct:'Time in alert',sp:'Speed',lat:'Average latency',time:'Time',lvl:'Level',why:'Causes',len:'Duration',chan:'Channel',st:'Status',nb:'Count',
+ none:'No alert during this session.',nonot:'Nothing sent.',nodata:'no data',flow:'optical flow',tot:'total',part:' (interim export)',sess:'session',at:' at ',
+ note:'Data: demonstration video, simulated anomalies, single site. "simulated" = channel not configured, no message was actually sent.',
+ stt:{'simulé':'simulated','ignoré':'skipped','envoyé':'sent','échec':'failed'}}};
+let L=(localStorage.getItem('gpc_lang')||'fr');
+const fmt=(x,n=1)=>Number(x).toLocaleString(L==='en'?'en-US':'fr-FR',{maximumFractionDigits:n});
+function why(x){if(!x)return '—';if(L!=='en')return x;let r=x.replace('Arrêt de la bande','Belt stop').replace(/Écart VAE ×([\d.]+) du seuil/,'VAE deviation ×$1 over threshold')
+ .replace('Matière sur la bande','Material on the belt').replace('faible mais confirmé par le VAE','weak, confirmed by the VAE').replace('YOLO : ','YOLO: ');
+ Object.keys(D.cls.en).forEach(k=>{r=r.split(k).join(D.cls.en[k].toLowerCase())});return r}
+function setup(id){const c=$(id),r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*r;c.height=h*r;const g=c.getContext('2d');g.scale(r,r);return{g,w,h}}
+function axes(g,w,h,x0,x1,y1,ml=44,mb=22){g.strokeStyle='rgba(255,255,255,.15)';g.fillStyle='#93a4bb';g.font='11px sans-serif';g.lineWidth=1;
+ for(let i=0;i<=4;i++){const y=h-mb-(h-mb-8)*i/4;g.beginPath();g.moveTo(ml,y);g.lineTo(w-6,y);g.stroke();g.fillText(fmt(y1*i/4,y1<1?4:1),2,y+4)}
+ for(let i=0;i<=6;i++){const x=ml+(w-ml-6)*i/6;g.fillText(fmt(x0+(x1-x0)*i/6,0)+'s',x-8,h-6)}}
+function line(id,xs,ys,col,opt={}){const {g,w,h}=setup(id),ml=44,mb=22,x0=xs[0]||0,x1=xs[xs.length-1]||1,top=Math.max(opt.thr?opt.thr*2.2:0,Math.max(...ys)*1.1,1e-9);
+ if(opt.bands){let s=0;for(let i=1;i<=xs.length;i++){if(i===xs.length||opt.bands[i]!==opt.bands[s]){const a=ml+(xs[s]-x0)/(x1-x0||1)*(w-ml-6),b=ml+((xs[Math.min(i,xs.length-1)])-x0)/(x1-x0||1)*(w-ml-6);
+   if(opt.bands[s]>0){g.fillStyle=D.colors[opt.bands[s]]+'33';g.fillRect(a,8,Math.max(1,b-a),h-mb-8)}s=i}}}
+ axes(g,w,h,x0,x1,top);const X=i=>ml+(xs[i]-x0)/(x1-x0||1)*(w-ml-6),Y=v=>h-mb-(v/top)*(h-mb-8);
+ if(opt.thr){g.setLineDash([6,4]);g.strokeStyle='#ffb000';g.beginPath();g.moveTo(ml,Y(opt.thr));g.lineTo(w-6,Y(opt.thr));g.stroke();g.setLineDash([])}
+ g.strokeStyle=col;g.lineWidth=2;g.beginPath();ys.forEach((v,i)=>i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v)));g.stroke()}
+function bars(id,items,colors){const {g,w,h}=setup(id),mx=Math.max(1,...items.map(i=>i[1])),bw=Math.min(70,(w-20)/Math.max(1,items.length)-14);g.font='12px sans-serif';
+ if(!items.length){g.fillStyle='#93a4bb';g.fillText(T[L].nodata,10,24);return}
+ items.forEach((it,i)=>{const x=14+i*(bw+14),bh=(h-52)*it[1]/mx;g.fillStyle=colors?colors[i%colors.length]:'#5b9bff';g.fillRect(x,h-28-bh,bw,bh);g.fillStyle='#e8edf4';g.fillText(fmt(it[1],2),x,h-32-bh);g.fillStyle='#93a4bb';g.fillText(it[0].slice(0,16),x,h-12)})}
+function render(){const t=T[L];document.documentElement.lang=L;document.title='GPC '+t.title;$('t_title').textContent=t.title;
+ $('bfr').classList.toggle('on',L==='fr');$('ben').classList.toggle('on',L==='en');
+ ['h1','h2','h3','h4','h5','h6'].forEach(k=>$(k).textContent=t[k]);$('note').textContent=t.note;
+ $('sub').textContent=S.source+' · '+t.sess+' '+S.session_id+(S.complete?'':t.part)+' · YOLO '+S.yolo_model+(L==='en'?' at ':' à ')+S.yolo_imgsz+' px';
+ $('cards').innerHTML=[[t.dur,fmt(S.video_s)+' s'],[t.fr,fmt(S.frames,0)],[t.al,S.n_alert_events],[t.pct,fmt(S.pct_frames_in_alert)+' %'],[t.sp,fmt(S.fps_processing)+(L==='en'?' fps':' img/s')],[t.lat,fmt(S.ms_total)+' ms']]
+  .map(c=>'<div class="card"><span>'+c[0]+'</span><b>'+c[1]+'</b></div>').join('');
+ line('c1',D.t,D.vae,'#9d8cff',{thr:D.thr,bands:D.lv});line('c2',D.t,D.mt,'#3fd0c9');
+ bars('c3',Object.entries(D.classes).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[D.cls[L][k]||k,v]),['#5b9bff','#e479c9','#ffb000','#3fd0c9','#5fd68a']);
+ bars('c4',[[t.flow,S.ms_flow],['YOLO',S.ms_yolo],['VAE',S.ms_vae],[t.tot,S.ms_total]],['#3fd0c9','#5b9bff','#9d8cff','#ffb000']);
+ $('ev').innerHTML='<tr><th>'+t.time+'</th><th>'+t.lvl+'</th><th>'+t.why+'</th><th>'+t.len+'</th></tr>'+(D.ev.length?D.ev.map(e=>'<tr><td>'+fmt(e.t)+' s</td><td><span class="dot" style="background:'+D.colors[D.keys.indexOf(e.lv)]+'"></span>'+D.labels[L][e.lv]+'</td><td>'+why(e.why)+'</td><td>'+fmt(e.d)+' s</td></tr>').join(''):'<tr><td colspan="4">'+t.none+'</td></tr>');
+ const nk=Object.entries(D.notif);$('nt').innerHTML='<tr><th>'+t.chan+'</th><th>'+t.st+'</th><th>'+t.nb+'</th></tr>'+(nk.length?nk.map(([k,v])=>{const[c,s]=k.split('|');return '<tr><td>'+c+'</td><td>'+(t.stt[s]||s)+'</td><td>'+v+'</td></tr>'}).join(''):'<tr><td colspan="3">'+t.nonot+'</td></tr>')}
+$('bfr').onclick=()=>{L='fr';localStorage.setItem('gpc_lang','fr');render()};$('ben').onclick=()=>{L='en';localStorage.setItem('gpc_lang','en');render()};
+const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='fr')L=q;
+render();addEventListener('resize',render);
+</script></body></html>

@@ -1,0 +1,16 @@
+{
+  "thr": 0.004703117534518242,
+  "k": 10,
+  "x0_frac": 0.18359375,
+  "train_video": "demo.mp4",
+  "train_frames": 860,
+  "epochs": 80,
+  "beta": 0.001,
+  "latent": 128,
+  "input": [
+    224,
+    320
+  ],
+  "patch": 16,
+  "created": "2026-10-05 00:01:25"
+}
